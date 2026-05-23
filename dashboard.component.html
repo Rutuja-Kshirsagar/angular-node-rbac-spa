@@ -1,0 +1,67 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h2>Welcome Back, {{ user?.username }}</h2>
+    <span class="badge" [class.admin]="user?.role === 'Admin'">{{ user?.role }}</span>
+    <button class="btn-logout" (click)="onLogout()">Logout</button>
+  </header>
+
+  <main class="dashboard-content">
+    <!-- Profile Card Component -->
+    <section class="profile-card">
+      <h3>User Information</h3>
+      <p><strong>ID:</strong> {{ user?.id }}</p>
+      <p><strong>Email:</strong> {{ user?.email }}</p>
+    </section>
+
+    <!-- Asynchronous User Specific Data Section -->
+    <section class="data-table-section">
+      <h3>Your Scoped Access Records</h3>
+      
+      <div *ngIf="isLoading" class="skeleton-loader">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+
+      <table *ngIf="!isLoading && (records$ | async) as records" class="styled-table">
+        <thead>
+          <tr>
+            <th>Index</th>
+            <th>Authorized Resource Activity Log</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let record of records; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ record }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- High Level Admin Panel view -->
+    <section *ngIf="user?.role === 'Admin'" class="admin-management-section">
+      <h3>System Database Admin Management (Global Database Overview)</h3>
+      
+      <div *ngIf="isLoading" class="skeleton-loader"></div>
+
+      <table *ngIf="!isLoading && (allUsers$ | async) as users" class="styled-table admin-table">
+        <thead>
+          <tr>
+            <th>User ID</th>
+            <th>Username</th>
+            <th>Assigned Access Level</th>
+            <th>Email Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let systemUser of users">
+            <td><code>{{ systemUser.id }}</code></td>
+            <td><strong>{{ systemUser.username }}</strong></td>
+            <td><span class="table-role">{{ systemUser.role }}</span></td>
+            <td>{{ systemUser.email }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
